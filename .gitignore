@@ -1,0 +1,13 @@
+# Repo nay chi theo doi Documents/PTPM - bo qua moi thu khac trong thu muc nguoi dung
+/*
+!/.gitignore
+!/Documents/
+/Documents/*
+!/Documents/PTPM/
+
+# StudentManagement la repo git rieng
+/Documents/PTPM/StudentManagement/
+
+# File build cua .NET
+bin/
+obj/
