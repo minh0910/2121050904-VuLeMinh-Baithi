@@ -11,3 +11,7 @@
 # File build cua .NET
 bin/
 obj/
+
+# Repo rieng / file nen
+/Documents/PTPM/DemoMVC/
+/Documents/PTPM/DemoMVC.zip
