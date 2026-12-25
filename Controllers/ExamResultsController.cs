@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ThiCongNgheThongTin.Data;
@@ -7,6 +8,7 @@ namespace ThiCongNgheThongTin.Controllers;
 
 public class ExamResultsController(ApplicationDbContext db) : Controller
 {
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
         var results = await db.ExamResults
@@ -17,6 +19,7 @@ public class ExamResultsController(ApplicationDbContext db) : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = "GiaoVien")]
     public async Task<IActionResult> Get(int id)
     {
         var result = await db.ExamResults.FindAsync(id);
@@ -24,6 +27,7 @@ public class ExamResultsController(ApplicationDbContext db) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "GiaoVien")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("StudentCode,FullName,Subject,Score,ExamDate,Note")] ExamResult result)
     {
@@ -39,6 +43,7 @@ public class ExamResultsController(ApplicationDbContext db) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "GiaoVien")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Id,StudentCode,FullName,Subject,Score,ExamDate,Note")] ExamResult result)
     {
@@ -56,6 +61,7 @@ public class ExamResultsController(ApplicationDbContext db) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "GiaoVien")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {

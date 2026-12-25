@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-3">Đăng nhập</h2>
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label" for="username">Tên đăng nhập</label>
+                <input class="form-control" id="username" name="username" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <input class="form-control" id="password" name="password" type="password" required />
+            </div>
+            <button class="btn btn-primary" type="submit">Đăng nhập</button>
+        </form>
+        <div class="mt-3 text-muted">
+            Giáo viên: <strong>giaovien</strong> / <strong>123456</strong><br />
+            Học sinh: <strong>hocvien</strong> / <strong>123456</strong>
+        </div>
+    </div>
+</div>

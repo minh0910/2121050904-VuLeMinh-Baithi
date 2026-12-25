@@ -6,6 +6,7 @@ namespace ThiCongNgheThongTin.Data;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<ExamResult> ExamResults => Set<ExamResult>();
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -14,5 +15,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .IsUnique();
 
         modelBuilder.Entity<ExamResult>().Property(x => x.Score).HasPrecision(4, 2);
+        modelBuilder.Entity<UserAccount>().HasIndex(x => x.Username).IsUnique();
     }
 }
