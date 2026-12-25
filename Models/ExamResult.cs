@@ -8,6 +8,7 @@ public class ExamResult
 
     [Required(ErrorMessage = "Vui lòng nhập mã sinh viên")]
     [StringLength(20)]
+    [RegularExpression(@"^\d+$", ErrorMessage = "Mã sinh viên chỉ được nhập số")]
     [Display(Name = "Mã sinh viên")]
     public string StudentCode { get; set; } = string.Empty;
 
@@ -21,7 +22,7 @@ public class ExamResult
     [Display(Name = "Môn thi")]
     public string Subject { get; set; } = string.Empty;
 
-    [Range(0, 10, ErrorMessage = "Điểm phải từ 0 đến 10")]
+    [Range(typeof(decimal), "0", "10", ErrorMessage = "Điểm phải từ 0 đến 10")]
     [Display(Name = "Điểm")]
     public decimal Score { get; set; }
 

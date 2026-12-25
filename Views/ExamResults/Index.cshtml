@@ -58,7 +58,7 @@
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label" for="StudentCode">Mã sinh viên</label>
-                            <input class="form-control" id="StudentCode" name="StudentCode" maxlength="20" required />
+                            <input class="form-control" id="StudentCode" name="StudentCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="20" required />
                         </div>
                         <div class="col-md-8">
                             <label class="form-label" for="FullName">Họ và tên</label>
@@ -70,7 +70,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label" for="Score">Điểm</label>
-                            <input class="form-control" id="Score" name="Score" type="number" min="0" max="10" step="0.01" required />
+                            <input class="form-control" id="Score" name="Score" type="number" inputmode="decimal" min="0" max="10" step="0.01" required />
                         </div>
                         <div class="col-md-3">
                             <label class="form-label" for="ExamDate">Ngày thi</label>
@@ -112,6 +112,18 @@
         const examModal = new bootstrap.Modal(document.getElementById('examModal'));
         const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
         let deleteId = 0;
+
+        document.getElementById('StudentCode').addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        document.getElementById('Score').addEventListener('input', function () {
+            if (this.value !== '' && (Number(this.value) < 0 || Number(this.value) > 10)) {
+                this.setCustomValidity('Điểm phải từ 0 đến 10');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
 
         document.getElementById('btnAdd').addEventListener('click', function () {
             document.getElementById('examForm').reset();
