@@ -1,0 +1,196 @@
+@model IEnumerable<ThiCongNgheThongTin.Models.ExamResult>
+@{
+    ViewData["Title"] = "Kết quả thi công nghệ thông tin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Kết quả thi công nghệ thông tin</h2>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#examModal" id="btnAdd">
+        Thêm kết quả
+    </button>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã sinh viên</th>
+                <th>Họ và tên</th>
+                <th>Môn thi</th>
+                <th>Điểm</th>
+                <th>Ngày thi</th>
+                <th>Ghi chú</th>
+                <th style="width:180px">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.StudentCode</td>
+                <td>@item.FullName</td>
+                <td>@item.Subject</td>
+                <td>@item.Score.ToString("0.00")</td>
+                <td>@item.ExamDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.Note</td>
+                <td>
+                    <button class="btn btn-sm btn-warning btn-edit" type="button" data-id="@item.Id">Sửa</button>
+                    <button class="btn btn-sm btn-danger btn-delete" type="button" data-id="@item.Id" data-name="@item.FullName">Xóa</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="examModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="examModalTitle">Thêm kết quả thi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="examForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="Id" name="Id" value="0" />
+                <div class="modal-body">
+                    <div id="formErrors" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="StudentCode">Mã sinh viên</label>
+                            <input class="form-control" id="StudentCode" name="StudentCode" maxlength="20" required />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="FullName">Họ và tên</label>
+                            <input class="form-control" id="FullName" name="FullName" maxlength="100" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Subject">Môn thi</label>
+                            <input class="form-control" id="Subject" name="Subject" maxlength="100" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="Score">Điểm</label>
+                            <input class="form-control" id="Score" name="Score" type="number" min="0" max="10" step="0.01" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="ExamDate">Ngày thi</label>
+                            <input class="form-control" id="ExamDate" name="ExamDate" type="date" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="Note">Ghi chú</label>
+                            <textarea class="form-control" id="Note" name="Note" maxlength="250"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">Bạn có chắc muốn xóa kết quả của <strong id="deleteName"></strong>?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const examModal = new bootstrap.Modal(document.getElementById('examModal'));
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        let deleteId = 0;
+
+        document.getElementById('btnAdd').addEventListener('click', function () {
+            document.getElementById('examForm').reset();
+            document.getElementById('Id').value = '0';
+            document.getElementById('ExamDate').value = new Date().toISOString().substring(0, 10);
+            document.getElementById('examModalTitle').textContent = 'Thêm kết quả thi';
+            document.getElementById('formErrors').classList.add('d-none');
+        });
+
+        document.querySelectorAll('.btn-edit').forEach(function (button) {
+            button.addEventListener('click', function () {
+                fetch('@Url.Action("Get", "ExamResults")/' + button.dataset.id)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Không tải được dữ liệu.');
+                        return response.json();
+                    })
+                    .then(result => {
+                        document.getElementById('Id').value = result.id;
+                        document.getElementById('StudentCode').value = result.studentCode;
+                        document.getElementById('FullName').value = result.fullName;
+                        document.getElementById('Subject').value = result.subject;
+                        document.getElementById('Score').value = result.score;
+                        document.getElementById('ExamDate').value = result.examDate.substring(0, 10);
+                        document.getElementById('Note').value = result.note || '';
+                        document.getElementById('examModalTitle').textContent = 'Cập nhật kết quả thi';
+                        document.getElementById('formErrors').classList.add('d-none');
+                        examModal.show();
+                    })
+                    .catch(error => alert(error.message));
+            });
+        });
+
+        document.getElementById('examForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const id = document.getElementById('Id').value;
+            const url = id === '0' ? '@Url.Action("Create", "ExamResults")' : '@Url.Action("Edit", "ExamResults")/' + id;
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: $(this).serialize(),
+                dataType: 'json'
+            }).done(function (response) {
+                if (response.success) {
+                    examModal.hide();
+                    location.reload();
+                } else {
+                    showErrors(response.errors);
+                }
+            }).fail(function () {
+                showErrors(['Không thể lưu dữ liệu.']);
+            });
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(function (button) {
+            button.addEventListener('click', function () {
+                deleteId = button.dataset.id;
+                document.getElementById('deleteName').textContent = button.dataset.name;
+                deleteModal.show();
+            });
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', function () {
+            $.ajax({
+                url: '@Url.Action("Delete", "ExamResults")/' + deleteId,
+                type: 'POST',
+                data: $('#examForm').serialize(),
+                dataType: 'json'
+            }).done(function (response) {
+                if (response.success) location.reload();
+                else alert('Không thể xóa dữ liệu.');
+            }).fail(function () {
+                alert('Không thể xóa dữ liệu.');
+            });
+        });
+
+        function showErrors(errors) {
+            const box = document.getElementById('formErrors');
+            box.innerHTML = errors.join('<br>');
+            box.classList.remove('d-none');
+        }
+    </script>
+}
